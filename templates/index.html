@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Statement Import Engine — AkaFinTech</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XQSX38VYZJ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XQSX38VYZJ');
+    </script>
+
+    <style>
+        /* ===================================================================
+           GLOBAL THEME — ULTRA MINIMAL FINTECH (COMPLETE)
+        =================================================================== */
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-dark: #1d4ed8;
+            --color-accent: #06b6d4;
+            --color-bg: #ffffff;
+            --color-bg-light: #f8f9fb;
+            --color-border: #e5e7eb;
+            --color-text: #111827;
+            --color-text-secondary: #6b7280;
+            --radius: 14px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.03);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Google Sans", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+
+        /* ===================================================================
+           FIXED NAVIGATION HEADER
+        =================================================================== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(230,230,230,0.5);
+            z-index: 999;
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--color-primary);
+            color: #fff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--color-text);
+            font-weight: 500;
+            transition: 0.25s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--color-primary);
+        }
+
+        .nav-cta {
+            background: var(--color-primary) !important;
+            color: white !important;
+            padding: 0.45rem 1.1rem;
+            border-radius: 8px;
+        }
+
+        .nav-cta:hover {
+            background: var(--color-primary-dark) !important;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            border: none;
+            background: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        /* MOBILE SIDEBAR */
+        .sidebar-menu {
+            position: fixed;
+            left: -70%;
+            top: 0;
+            width: 70%;
+            height: 100%;
+            background: white;
+            box-shadow: 4px 0 18px rgba(0,0,0,0.08);
+            padding: 2rem;
+            transition: 0.3s ease;
+            z-index: 1001;
+        }
+
+        .sidebar-menu.active { left: 0; }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.35);
+            display: none;
+            z-index: 1000;
+        }
+
+        .sidebar-overlay.show { display: block; }
+
+        .sidebar-menu ul {
+            list-style: none;
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-menu a {
+            font-size: 1.3rem;
+            color: var(--color-text);
+            text-decoration: none;
+        }
+
+        .close-sidebar {
+            font-size: 2rem;
+            border: none;
+            background: none;
+            color: var(--color-text);
+            position: absolute;
+            top: 1rem; right: 1rem;
+            cursor: pointer;
+        }
+
+        /* ===================================================================
+           HERO SECTION
+        =================================================================== */
+        .hero {
+            padding: 8rem 2rem 6rem;
+            text-align: center;
+            background: #fff;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--color-text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        /* ===================================================================
+           MAIN CONTENT & FORM
+        =================================================================== */
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 2rem 1rem;
+        }
+
+        .main-card {
+            background: #f8f9fb;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            padding: 3rem;
+            box-shadow: var(--shadow-sm);
+            transition: 0.25s ease;
+        }
+
+        .main-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        label {
+            font-weight: 600;
+            margin: 1.5rem 0 0.5rem 0;
+            display: block;
+            color: var(--color-text);
+            font-size: 0.95rem;
+        }
+
+        input[type="file"], input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: 0.25s ease;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .download-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            margin-top: 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 0.95rem;
+            border: 1px solid #fecaca;
+        }
+
+        /* ===================================================================
+           FOOTER
+        =================================================================== */
+        footer {
+            padding: 4rem 2rem 2rem;
+            background: #0B1E4D;
+            color: #fff;
+            margin-top: 4rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .footer-brand h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            color: #dddddd;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .social-links a {
+            margin-right: 15px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            line-height: 2;
+        }
+
+        .footer-section a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 3rem;
+            color: #cfcfcf;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* ===================================================================
+           WHATSAPP BUTTON
+        =================================================================== */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #25D366;
+            color: #fff;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-decoration: none;
+            z-index: 999;
+            transition: 0.25s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1.1rem; }
+            nav ul { display: none; }
+            .mobile-menu-btn { display: block; }
+            .main-card { padding: 2rem 1.5rem; }
+            .container { padding: 1rem; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- FIXED NAVIGATION HEADER -->
+    <nav>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">AF</div>
+                AkaFinTech
+            </div>
+            <ul>
+                <li><a href="https://akafintech.vercel.app/index.html">Home</a></li>
+                <li><a href="https://akafintech.vercel.app/tools.html" class="active">Tools</a></li>
+                <li><a href="https://akafintech.vercel.app/services.html">Services</a></li>
+                <li><a href="https://akafintech.vercel.app/about.html">About</a></li>
+                <li><a href="https://akafintech.vercel.app/contact.html" class="nav-cta">Contact</a></li>
+            </ul>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
+
+    <!-- MOBILE SIDEBAR -->
+    <div class="sidebar-menu">
+        <button class="close-sidebar">×</button>
+        <ul>
+            <li><a href="https://akafintech.vercel.app/index.html">Home</a></li>
+            <li><a href="https://akafintech.vercel.app/tools.html" class="active">Tools</a></li>
+            <li><a href="https://akafintech.vercel.app/services.html">Services</a></li>
+            <li><a href="https://akafintech.vercel.app/about.html">About</a></li>
+            <li><a href="https://akafintech.vercel.app/contact.html">Contact</a></li>
+        </ul>
+    </div>
+    <div class="sidebar-overlay"></div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>Statement Import Engine</h1>
+        <p>Upload bank statements and container files to automatically generate clean, Tally-ready voucher data.</p>
+    </section>
+
+    <!-- MAIN FORM -->
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="error">{{ msg }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        
+        <div class="main-card">
+            <form method="post" enctype="multipart/form-data">
+                <label>Bank Statement</label>
+                <input type="file" name="bank_file" required accept=".xls,.xlsx,.csv">
+                <a class="download-link" href="{{ url_for('static', filename='templates/bank_statement_template.xls') }}" download>
+                    📥 Download Bank Statement Template
+                </a>
+                
+                <label>Container File</label>
+                <input type="file" name="container_file" required accept=".xlsx,.xls">
+                <a class="download-link" href="{{ url_for('static', filename='templates/container_template.xlsx') }}" download>
+                    📥 Download Container File Template
+                </a>
+                
+                <label>Bank Name</label>
+                <input type="text" name="bank_name" value="Axis Bank" required>
+                
+                <label>Payment Voucher Type</label>
+                <input type="text" name="dr_voucher_type" value="Payment" required>
+                
+                <label>Receipt Voucher Type</label>
+                <input type="text" name="cr_voucher_type" value="Receipt" required>
+                
+                <label>Payment Voucher Start No.</label>
+                <input type="text" name="dr_voucher_start" value="P001" required>
+                
+                <label>Receipt Voucher Start No.</label>
+                <input type="text" name="cr_voucher_start" value="R001" required>
+                
+                <button type="submit" class="btn-primary">🚀 Start Matching</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODERN FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <!-- Branding -->
+            <div class="footer-brand">
+                <h3>🚀 AkaFinTech</h3>
+                <p>Smart financial tools & tax services to simplify filing, accounting, and compliance for businesses and individuals.</p>
+                <div class="social-links">
+                    <a href="#">Instagram</a>
+                    <a href="#">Facebook</a>
+                    <a href="#">LinkedIn</a>
+                    <a href="#">YouTube</a>
+                    <a href="#">Twitter</a>
+                </div>
+            </div>
+            
+            <!-- Services -->
+            <div class="footer-section">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="https://akafintech.vercel.app/services.html">📄 ITR Filing</a></li>
+                    <li><a href="https://akafintech.vercel.app/services.html">🧾 GST Filing</a></li>
+                    <li><a href="https://akafintech.vercel.app/services.html">🏢 Company Registration</a></li>
+                    <li><a href="https://akafintech.vercel.app/services.html">📚 Bookkeeping</a></li>
+                    <li><a href="https://akafintech.vercel.app/services.html">📑 ROC Compliance</a></li>
+                    <li><a href="https://akafintech.vercel.app/services.html">💼 PF / ESI</a></li>
+                </ul>
+            </div>
+            
+            <!-- Company -->
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="https://akafintech.vercel.app/about.html">About Us</a></li>
+                    <li><a href="https://akafintech.vercel.app/services.html">Our Services</a></li>
+                    <li><a href="https://akafintech.vercel.app/tools.html">Tools</a></li>
+                </ul>
+            </div>
+            
+            <!-- Contact -->
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <ul>
+                    <li>📧 akafintech@gmail.com</li>
+                    <li>📞 +91 88823 27237</li>
+                    <li>📍 West Delhi, Delhi, India</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 AkaFinTech. All rights reserved. | 
+            <a href="https://akafintech.vercel.app/" style="color:#cfcfcf;">akafintech.vercel.app</a>
+        </div>
+    </footer>
+
+    <!-- WHATSAPP FLOATING BUTTON -->
+    <a href="https://wa.me/918882327237" class="whatsapp-btn">💬</a>
+
+    <!-- MOBILE MENU JAVASCRIPT -->
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.mobile-menu-btn')?.addEventListener('click', () => {
+            document.querySelector('.sidebar-menu').classList.add('active');
+            document.querySelector('.sidebar-overlay').classList.add('show');
+        });
+
+        document.querySelector('.close-sidebar')?.addEventListener('click', () => {
+            document.querySelector('.sidebar-menu').classList.remove('active');
+            document.querySelector('.sidebar-overlay').classList.remove('show');
+        });
+
+        document.querySelector('.sidebar-overlay')?.addEventListener('click', () => {
+            document.querySelector('.sidebar-menu').classList.remove('active');
+            document.querySelector('.sidebar-overlay').classList.remove('show');
+        });
+    </script>
+</body>
+</html>
